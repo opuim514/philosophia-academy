@@ -1,4 +1,4 @@
-.cursor-light{position:fixed;inset:0;z-index:100;pointer-events:none;transition:opacity .3s}
+.cursor-light{position:fixed;inset:0;z-index:100;pointer-events:none;mix-blend-mode:screen}
 
 :root{--surface:#0E1017;--card:#131620;--raised:#1A1E2C;--ink:#08090C}
 body,.landing,.section,.courses,.app-shell,.app-main,.app-content{background:#08090C}
@@ -16,12 +16,12 @@ body,.landing,.section,.courses,.app-shell,.app-main,.app-content{background:#08
 
 /* Full-bleed artwork cards */
 .course-grid,.catalog-grid,.home-course-grid{gap:24px}
-.course-card,.catalog-card,.home-course-card{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:460px;overflow:hidden;background:#0E1017;cursor:pointer}
+.course-card,.catalog-card,.home-course-card{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:520px;overflow:hidden;background:#0E1017;cursor:pointer}
 .home-course-card{cursor:default}
 .course-card>.course-image,.catalog-card>.catalog-art,.home-course-card>.home-course-image{position:absolute;inset:0;z-index:0;width:100%;height:100%;border:0}
-.course-image:after,.catalog-art:after,.home-course-image:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,12,.1) 0%,rgba(8,9,12,.62) 35%,rgba(8,9,12,.9) 58%,rgba(8,9,12,.97) 100%)}
+.course-image:after,.catalog-art:after,.home-course-image:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,rgba(8,9,12,.1) 30%,rgba(8,9,12,.72) 56%,rgba(8,9,12,.94) 100%)}
 .course-card .course-image img,.catalog-card .catalog-art img,.home-course-card .home-course-image img{width:100%;height:100%;object-fit:cover}
-.course-card>.course-body,.catalog-card>.catalog-card-content,.home-course-card>.home-course-content{position:relative;z-index:1;margin-top:150px;min-height:0;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.course-card>.course-body,.catalog-card>.catalog-card-content,.home-course-card>.home-course-content{position:relative;z-index:1;margin-top:200px;min-height:0;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.9)}
 .course-image span,.catalog-art span,.home-course-image span{z-index:1;top:16px;left:16px}
 .course-image b,.catalog-art b,.home-course-image b{z-index:1;top:8px;right:16px;bottom:auto}
 .course-body>p,.home-course-content>p,.catalog-card-content>p{height:auto;color:#CFC8BA}

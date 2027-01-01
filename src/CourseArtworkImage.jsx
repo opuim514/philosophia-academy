@@ -12,8 +12,8 @@ export default function CourseArtworkImage({ src, alt = '' }) {
       loading="lazy"
       onError={() => setFailed(true)}
       variants={{
-        rest: { filter: 'grayscale(70%) brightness(85%)', scale: 1 },
-        hover: { filter: 'grayscale(0%) brightness(95%)', scale: reducedMotion ? 1 : 1.06 },
+        rest: { filter: 'grayscale(100%) brightness(75%) saturate(100%)', scale: 1 },
+        hover: { filter: 'grayscale(0%) brightness(115%) saturate(135%)', scale: reducedMotion ? 1 : 1.1 },
       }}
       transition={{ duration: reducedMotion ? 0 : 0.6, ease: 'easeOut' }}
     />
