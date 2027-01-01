@@ -60,8 +60,11 @@ export default {
     if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
       return response(origin, 415, { error: 'Expected JSON' })
     }
-    if (!env.OPENAI_API_KEY || !env.TUTOR_RATE_LIMITER || !env.GLOBAL_RATE_LIMITER) {
-      console.error('Tutor service is missing its API key or rate-limit bindings')
+    const missing = ['OPENAI_API_KEY', 'TUTOR_RATE_LIMITER', 'GLOBAL_RATE_LIMITER'].filter(name => !env[name])
+    if (missing.length) {
+      // Names only, never values. Quoting them exposes stray spaces in a misnamed secret.
+      const available = Object.keys(env).filter(name => !name.startsWith('sk-'))
+      console.error(`Tutor service is missing: ${missing.join(', ')}. Available names: ${JSON.stringify(available)}`)
       return response(origin, 503, { error: 'Tutor service is not configured' })
     }
     const ip = request.headers.get('CF-Connecting-IP')
