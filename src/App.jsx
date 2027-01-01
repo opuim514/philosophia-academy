@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Lenis from 'lenis'
-import { motion } from 'framer-motion'
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
 import {
   Award, Bell, BookOpen, ChevronDown, ChevronRight, Compass, Flame,
   Brain, GraduationCap, LayoutDashboard, Library, Lightbulb, MessageCircle,
@@ -118,9 +118,32 @@ function Brand({ compact=false }) {
 function Landing({ enterApp, openSample }) {
   const [category, setCategory] = useState('All Faculties')
   const [menuOpen, setMenuOpen] = useState(false)
+  const mouseX = useMotionValue(50)
+  const mouseY = useMotionValue(50)
+  const tiltX = useMotionValue(0)
+  const tiltY = useMotionValue(0)
+  const rotateX = useSpring(tiltX, { stiffness: 100, damping: 24 })
+  const rotateY = useSpring(tiltY, { stiffness: 100, damping: 24 })
+  const reducedMotion = useReducedMotion()
+  const spotlight = useMotionTemplate`radial-gradient(600px circle at ${mouseX}% ${mouseY}%, rgba(212,175,55,0.10), transparent 60%)`
   const visibleCourses = category === 'All Faculties' ? courses : courses.filter(c => c.category === category)
 
   const scrollTo = id => document.getElementById(id)?.scrollIntoView({behavior:'smooth'})
+  const moveHero = event => {
+    const bounds = event.currentTarget.getBoundingClientRect()
+    const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width))
+    const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height))
+    mouseX.set(x * 100)
+    mouseY.set(y * 100)
+    if (!reducedMotion) {
+      tiltX.set((.5 - y) * 20)
+      tiltY.set((x - .5) * 20)
+    }
+  }
+  const resetHero = () => {
+    tiltX.set(0)
+    tiltY.set(0)
+  }
 
   return (
     <main className="landing">
@@ -139,7 +162,8 @@ function Landing({ enterApp, openSample }) {
         </div>
       </header>
 
-      <section className="hero-section">
+      <section className="hero-section" onMouseMove={moveHero} onMouseLeave={resetHero}>
+        <motion.div className="hero-spotlight" style={{ background: spotlight }} aria-hidden="true"/>
         <div className="constellation" aria-hidden="true"><div/><span/><span/><span/></div>
         <motion.div className="hero-copy" initial="hidden" animate="visible" variants={{visible:{transition:{staggerChildren:.12}}}}>
           <motion.div className="eyebrow" variants={fadeUp}>BEGIN YOUR JOURNEY TO WISDOM · Philosophia Academy</motion.div>
@@ -153,12 +177,26 @@ function Landing({ enterApp, openSample }) {
           </motion.div>
         </motion.div>
         <motion.div className="hero-visual" initial={{opacity:0,x:40}} animate={{opacity:1,x:0}} transition={{duration:1.2,ease:[.16,1,.3,1]}}>
-          <div className="statue-frame">
+          <motion.div className="statue-frame" style={{ rotateX, rotateY }}>
             <img src={bustImage} alt="Classical marble bust in dramatic light"/>
-          </div>
+          </motion.div>
           <div className="orbital ring-one"/>
           <div className="orbital ring-two"/>
+          <motion.svg className="hero-orbit" viewBox="0 0 500 500" aria-hidden="true"
+            animate={reducedMotion ? undefined : { rotate: 360 }}
+            transition={{ duration: 50, repeat: Infinity, ease: 'linear' }}>
+            <ellipse cx="250" cy="250" rx="226" ry="180" fill="none" stroke="rgba(212,175,55,.35)" strokeWidth="1"/>
+            <circle cx="476" cy="250" r="3" fill="#D4AF37"/>
+            <circle cx="24" cy="250" r="2" fill="#D4AF37"/>
+          </motion.svg>
         </motion.div>
+        <motion.blockquote className="hero-quote"
+          initial={reducedMotion ? false : { opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: .8, delay: reducedMotion ? 0 : .6, ease: [.16,1,.3,1] }}>
+          “The unexamined life is not worth living.”
+          <cite>Socrates · Apology 38a</cite>
+        </motion.blockquote>
         <div className="stats-bar">
           {[['12+','Comprehensive Courses','CURRICULUM'],['180+','In-Depth Lessons','LECTIONES'],['320+','Hours of Content','HORAE VERITATIS'],['14.5k','Seekers Enrolled','DISCIPULI']].map(([value,label,latin]) =>
             <div key={latin}><strong>{value}</strong><span>{label}</span><small>{latin}</small></div>)}
