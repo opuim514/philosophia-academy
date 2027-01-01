@@ -13,6 +13,7 @@ import Recommendations from './Recommendations'
 import Quiz from './Quiz'
 import CoursesCatalog from './CoursesCatalog'
 import { pathLessonContent } from './lib/pathLessonContent'
+import { dialogueReply } from './lib/dialogue'
 import './App.css'
 import './ReferenceTheme.css'
 
@@ -414,15 +415,6 @@ const tutorGreetings={
   aquinas:'Peace be with you. State the difficulty plainly, and we shall reason through the objections.',
 }
 
-function tutorReply(persona,prompt,course) {
-  const proposition=prompt.trim().replace(/[?.!]+$/,'')
-  const context=course?` In the context of ${course.title}, `:' '
-  if(persona==='socrates') return `Let us examine that claim.${context}What would count as evidence against “${proposition}”—and would you accept that same evidence if it supported the opposite conclusion?`
-  if(persona==='aristotle') return `First, distinguish the terms in your claim: “${proposition}.”${context}Which cause or kind of explanation are you seeking—material, formal, efficient, or final—and what observation would help us classify the case?`
-  if(persona==='aquinas') return `The objection may be stated thus: “${proposition}.”${context}A reply must first clarify the premise on which that conclusion depends. What is the strongest reason someone might offer against your position?`
-  return `Let us make the reasoning explicit. Your question is: “${proposition}.”${context}Separate the claim from its supporting evidence, then test the strongest counterexample. Which premise would you defend first?`
-}
-
 function Tutor({course}) {
   const storageKey='philosophia-tutor-threads'
   const [persona,setPersona]=useState('tutor')
@@ -453,7 +445,7 @@ function Tutor({course}) {
     setPinned(false)
     setThreads(previous=>({...previous,[persona]:[...(previous[persona]||[{role:'assistant',text:tutorGreetings[persona]}]),userMessage]}))
     window.setTimeout(()=>{
-      const reply={role:'assistant',text:tutorReply(persona,prompt,course)}
+      const reply={role:'assistant',...dialogueReply(persona,prompt,history,course)}
       setThreads(previous=>({...previous,[persona]:[...(previous[persona]||history),reply]}))
       setBusy(false)
     },350)

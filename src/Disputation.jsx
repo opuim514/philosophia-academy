@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Flame, Scale, Sparkles } from 'lucide-react'
+import { detectIntent, dialogueReply, examineClaim } from './lib/dialogue'
 
 const questions = [
   { theme:'Ethics & Virtue', question:'Can a person be virtuous if they act well only because they fear the consequences of doing otherwise?' },
@@ -51,7 +52,9 @@ export default function Disputation({ onAwardPoints }) {
       setError('Give the Magister at least a sentence or two (20 characters minimum).')
       return
     }
-    const result=`Your position is that ${text[0].toLowerCase()}${text.slice(1).replace(/[.!?]+$/,'')}. The central question is what supports that premise. Consider the strongest counterexample to your claim: would your reasoning still hold if someone who disagrees accepted your evidence but rejected your conclusion? Clarifying that inferential step may strengthen your case.`
+    // A long answer that merely ends in a question is still an argument.
+    const onlyQuestion=detectIntent(text)!=='claim'&&!/[.!;]\s+\S/.test(text)
+    const result=onlyQuestion?dialogueReply('tutor',text).text:examineClaim('tutor',text)
     const entry={date,question:question.question,theme:question.theme,answer:text,critique:result,points:existing?.points ?? 10,revisions:(existing?.revisions ?? -1)+1}
     const updated=[entry,...history.filter(item=>item.date!==date)].sort((a,b)=>b.date.localeCompare(a.date))
     localStorage.setItem(storageKey,JSON.stringify(updated))

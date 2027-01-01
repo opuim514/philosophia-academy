@@ -287,6 +287,7 @@ body{background:#111316}
 .tutor-messages{max-height:430px;overflow:auto;padding:17px}
 .tutor-message{display:flex;align-items:flex-start;gap:9px;margin:0 0 14px}
 .tutor-message .avatar{width:28px;height:28px;flex:none}
+.tutor-message p,.magister-response p{white-space:pre-line}
 .tutor-message p{max-width:78%;margin:0;padding:11px 13px;border:1px solid rgba(212,175,55,.12);background:#121516;font-family:Cormorant Garamond,serif;font-size:15px;line-height:1.6;color:#E5DED1}
 .tutor-message.user{justify-content:flex-end}
 .tutor-message.user p{border-color:rgba(212,175,55,.23);background:rgba(212,175,55,.08)}
