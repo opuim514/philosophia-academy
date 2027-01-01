@@ -1,0 +1,38 @@
+.cursor-light{position:fixed;inset:0;z-index:100;pointer-events:none;transition:opacity .3s}
+
+:root{--surface:#0E1017;--card:#131620;--raised:#1A1E2C;--ink:#08090C}
+body,.landing,.section,.courses,.app-shell,.app-main,.app-content{background:#08090C}
+.hero-section{background:radial-gradient(ellipse at 78% 34%,rgba(212,175,55,.09),transparent 25%),#08090C}
+.hero-section:after{background:linear-gradient(0deg,#08090C 0,transparent 16%)}
+.dashboard{background-color:#08090C}
+.stats-bar{background:rgba(14,16,23,.92)}
+.home-feature,.disputation-card,.quiz-panel,.recommendation-intro,.recommendation-insight,.recommendation-card,.quiz-results,.achievement-standing{background:linear-gradient(140deg,#131620,#0E1017)}
+.dash-grid section,.tutor-conversation,.disputation-history article{background:#0E1017}
+
+.public-nav nav button,.sidebar nav button>span,.detail-tabs button{position:relative}
+.public-nav nav button:after,.sidebar nav button>span:after,.detail-tabs button:after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:#D4AF37;transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+.detail-tabs button:after{bottom:12px}
+.public-nav nav button:hover:after,.public-nav nav button:focus-visible:after,.sidebar nav button:hover>span:after,.sidebar nav button:focus-visible>span:after,.detail-tabs button:hover:after{transform:scaleX(1)}
+
+/* Full-bleed artwork cards */
+.course-grid,.catalog-grid,.home-course-grid{gap:24px}
+.course-card,.catalog-card,.home-course-card{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;min-height:460px;overflow:hidden;background:#0E1017;cursor:pointer}
+.home-course-card{cursor:default}
+.course-card>.course-image,.catalog-card>.catalog-art,.home-course-card>.home-course-image{position:absolute;inset:0;z-index:0;width:100%;height:100%;border:0}
+.course-image:after,.catalog-art:after,.home-course-image:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,12,.1) 0%,rgba(8,9,12,.62) 35%,rgba(8,9,12,.9) 58%,rgba(8,9,12,.97) 100%)}
+.course-card .course-image img,.catalog-card .catalog-art img,.home-course-card .home-course-image img{width:100%;height:100%;object-fit:cover}
+.course-card>.course-body,.catalog-card>.catalog-card-content,.home-course-card>.home-course-content{position:relative;z-index:1;margin-top:150px;min-height:0;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.course-image span,.catalog-art span,.home-course-image span{z-index:1;top:16px;left:16px}
+.course-image b,.catalog-art b,.home-course-image b{z-index:1;top:8px;right:16px;bottom:auto}
+.course-body>p,.home-course-content>p,.catalog-card-content>p{height:auto;color:#CFC8BA}
+.course-card .course-meta span,.course-card .course-footer>span,.catalog-card-footer{color:#BDB6A8}
+/* Lets clicks on the text fall through to the artwork button underneath */
+.home-course-content{pointer-events:none}
+.home-course-content button{pointer-events:auto}
+.home-course-image:focus-visible{outline:2px solid #D4AF37;outline-offset:-3px}
+.course-card:hover .course-footer button,.course-card:focus-within .course-footer button{background:#D4AF37;border-color:#D4AF37;color:#08090C}
+
+@media(prefers-reduced-motion:reduce){
+  .course-card,.catalog-card,.home-course-card{transition:none}
+  .course-card:hover,.catalog-card:hover,.home-course-card:hover{transform:none}
+}

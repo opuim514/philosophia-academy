@@ -12,6 +12,7 @@ import Disputation from './Disputation'
 import Recommendations from './Recommendations'
 import Quiz from './Quiz'
 import CoursesCatalog from './CoursesCatalog'
+import CourseArtworkImage from './CourseArtworkImage'
 import { pathLessonContent } from './lib/pathLessonContent'
 import { askTutor, localFallback } from './lib/aiTutor'
 import CourseProgress from './CourseProgress'
@@ -20,16 +21,17 @@ import { courseQuizzes } from './lib/courseQuizzes'
 import { completeLesson, coursePercent, resumeLesson, resumePoint, saveQuizResult, visitLesson } from './lib/progress'
 import './App.css'
 import './ReferenceTheme.css'
+import './Atmosphere.css'
 
 const bustImage = `${import.meta.env.BASE_URL}images/academy-bust.png`
 
 const courses = [
-  { id:'meta-101', category:'Metaphysics', code:'MET-01', title:'Introduction to Metaphysics', instructor:'Dr. Julian K. Vance', lessons:21, duration:'24 Hours', level:'Intermediate', description:'Examine ontology, causality, the problem of universals, and the architecture of possible worlds from Aristotle to Kripke.', image:'https://images.pexels.com/photos/21378353/pexels-photo-21378353.jpeg?auto=compress&cs=tinysrgb&w=900' },
+  { id:'meta-101', category:'Metaphysics', code:'MET-01', title:'Introduction to Metaphysics', instructor:'Dr. Julian K. Vance', lessons:21, duration:'24 Hours', level:'Intermediate', description:'Examine ontology, causality, the problem of universals, and the architecture of possible worlds from Aristotle to Kripke.', image:'https://images.unsplash.com/photo-1521920592574-49e0b121c964?auto=format&fit=crop&w=900&q=85' },
   { id:'theo-201', category:'Theology', code:'THE-02', title:'Philosophy of Religion / Theology', instructor:'Prof. Beatrice Althaus', lessons:15, duration:'30 Hours', level:'Advanced', description:'Investigate cosmological, teleological, and ontological arguments, divine simplicity, and the problem of evil across traditions.', image:'https://images.unsplash.com/photo-1591865986097-77712322981b?auto=format&fit=crop&w=900&q=85' },
   { id:'epis-101', category:'Epistemology', code:'EPI-03', title:'Epistemology: The Anatomy of Knowledge and Doubt', instructor:'Dr. Marcus Chen', lessons:16, duration:'20 Hours', level:'Foundational', description:'What justifies belief? Explore foundationalism, coherentism, reliabilism, and Cartesian skepticism.', image:'https://images.unsplash.com/photo-1660700023707-d65c9b1e4e59?auto=format&fit=crop&w=900&q=85' },
-  { id:'ethi-101', category:'Ethics & Politics', code:'ETH-04', title:'Normative Ethics: Virtue, Duty & The Good Life', instructor:'Dr. Elena Rostova', lessons:20, duration:'28 Hours', level:'Foundational', description:'Aristotelian eudaimonia, Kantian deontology, and utilitarianism in modern ethical dilemmas.', image:'https://images.unsplash.com/photo-1525078156886-afd74cba47e0?auto=format&fit=crop&w=900&q=85' },
+  { id:'ethi-101', category:'Ethics & Politics', code:'ETH-04', title:'Normative Ethics: Virtue, Duty & The Good Life', instructor:'Dr. Elena Rostova', lessons:20, duration:'28 Hours', level:'Foundational', description:'Aristotelian eudaimonia, Kantian deontology, and utilitarianism in modern ethical dilemmas.', image:'https://images.pexels.com/photos/21378353/pexels-photo-21378353.jpeg?auto=compress&cs=tinysrgb&w=900' },
   { id:'logi-101', category:'Logic & Debate', code:'LOG-05', title:'Foundations of Philosophy & Argumentation', instructor:'Prof. David Sterling', lessons:21, duration:'18 Hours', level:'Essential', description:'Build a grounding in philosophical questions, logic, fallacy recognition, and Socratic inquiry.', image:'https://images.pexels.com/photos/11003040/pexels-photo-11003040.jpeg?auto=compress&cs=tinysrgb&w=900' },
-  { id:'dial-301', category:'Logic & Debate', code:'DIA-06', title:'How to Argue Clearly and Fairly', instructor:'Dr. Julian K. Vance', lessons:14, duration:'22 Hours', level:'Advanced', description:'Practice steelmanning, clear rebuttals, and fair philosophical discussion through dialectic.', image:'https://images.unsplash.com/photo-1521920592574-49e0b121c964?auto=format&fit=crop&w=900&q=85' }
+  { id:'dial-301', category:'Logic & Debate', code:'DIA-06', title:'How to Argue Clearly and Fairly', instructor:'Dr. Julian K. Vance', lessons:14, duration:'22 Hours', level:'Advanced', description:'Practice steelmanning, clear rebuttals, and fair philosophical discussion through dialectic.', image:'https://images.unsplash.com/photo-1525078156886-afd74cba47e0?auto=format&fit=crop&w=900&q=85' }
 ]
 
 const learningPaths = [
@@ -189,10 +191,10 @@ function Landing({ enterApp, openSample }) {
         <div className="section-heading"><div><small>CURRICULUM · FACULTATES SEX</small><h2>Explore Our Courses</h2></div><p>Six cornerstone faculties forming the quadrivium of philosophical excellence.</p></div>
         <div className="filters">{['All Faculties','Theology','Metaphysics','Epistemology','Ethics & Politics','Logic & Debate'].map(item => <button key={item} className={category===item?'active':''} onClick={() => setCategory(item)}>{item}</button>)}</div>
         <div className="course-grid">{visibleCourses.map((course,index) =>
-          <article className="course-card" key={course.id} data-testid={`course-card-${course.id}`} onClick={() => enterApp(course)}>
-            <div className="course-image"><img src={course.image} alt="" /><span>{course.code}</span><b>0{index+1}</b></div>
+          <motion.article className="course-card" key={course.id} data-testid={`course-card-${course.id}`} onClick={() => enterApp(course)} initial="rest" whileHover="hover" whileFocus="hover">
+            <div className="course-image"><CourseArtworkImage src={course.image}/><span>{course.code}</span><b>0{index+1}</b></div>
             <div className="course-body"><small>{course.category} · {course.level}</small><h3>{course.title}</h3><p>{course.description}</p><CourseProgress course={course}/><div className="course-meta"><span><UserRound/> {course.instructor}</span></div><div className="course-footer"><span><BookOpen/> {course.lessons} lessons</span><span><Clock3/> {course.duration}</span><button data-testid={`course-enroll-btn-${course.id}`} onClick={(e)=>{e.stopPropagation();enterApp(course)}} aria-label={`Enroll in ${course.title}`}><ArrowRight/></button></div></div>
-          </article>)}</div>
+          </motion.article>)}</div>
       </motion.section>
 
       <section id="about" className="cta-banner"><div><small>THE NEXT CHAPTER BEGINS WITH YOU</small><h2>Ready to Begin Your Intellectual Journey?</h2><p>Join thousands of thinkers reclaiming depth in an age of distraction.</p></div><div><button className="gold-button" onClick={enterApp}>Enroll in Philosophia Academy</button><button className="outline-button" onClick={enterApp}>Explore Free Syllabus Sample</button></div></section>
@@ -352,10 +354,10 @@ function Dashboard({setActive,openCourse}) {
     <section className="home-curriculum">
       <div className="home-section-heading"><div><small>CURRICULUM · FACULTATES SEX</small><h2>Your Curriculum</h2></div>      <button onClick={()=>setActive('catalog')}>Explore all courses <ArrowRight/></button></div>
       <div className="home-course-grid">{courses.slice(0,3).map((course,index)=>
-        <article className="home-course-card" key={course.id}>
-          <button className="home-course-image" onClick={()=>openCourse(course)} aria-label={`Open ${course.title}`}><img src={course.id==='logi-101'?bustImage:course.image} alt=""/><span>{course.code}</span><b>0{index+1}</b></button>
+        <motion.article className="home-course-card" key={course.id} initial="rest" whileHover="hover" whileFocus="hover">
+          <button className="home-course-image" onClick={()=>openCourse(course)} aria-label={`Open ${course.title}`}><CourseArtworkImage src={course.image}/><span>{course.code}</span><b>0{index+1}</b></button>
           <div className="home-course-content"><small>{course.category} · {course.level}</small><h3>{course.title}</h3><p>{course.description}</p><CourseProgress course={course} label="Continue your studies"/><button className="home-course-open" onClick={()=>openCourse(course)}>Open course <ArrowRight/></button></div>
-        </article>)}</div>
+        </motion.article>)}</div>
     </section>
     <div className="dash-grid">
       {resume&&<section className="current-course"><div className="course-banner"><img src={resume.course.image} alt=""/><div><small>CONTINUE WHERE YOU LEFT OFF · {resume.course.code}</small><h2>{resume.course.title}</h2><p>Lesson {String(resume.lessonIndex+1).padStart(2,'0')}</p></div></div><div className="progress-row"><div><span>{resume.percent}% complete</span><div className="progress"><i style={{width:`${resume.percent}%`}}/></div></div><button className="gold-button" onClick={()=>openCourse(resume.course,'reader')}>Resume Lesson <ArrowRight/></button></div></section>}
@@ -545,7 +547,7 @@ function Forum(){
   return <div className="forum-view"><div className="welcome compact-welcome"><div><small>AGORA · DIALOGUE</small><h1>Community Forum</h1></div><button className="gold-button" data-testid="forum-new-topic-button" onClick={()=>setTopics(t=>[{title:'Untitled inquiry—let us begin',author:'Alex Rowan',replies:0},...t])}>New Topic</button></div><div className="forum-list">{topics.map((t,i)=><article key={t.title+i}><div className="avatar">{t.author.split(' ').map(x=>x[0]).join('')}</div><div><small>DISCUSSION · {i+1} HOURS AGO</small><h3>{t.title}</h3><p>Started by {t.author}</p></div><span><MessageCircle/> {t.replies}</span></article>)}</div></div>
 }
 
-function Learning({onSelectCourse}){return <div><div className="welcome compact-welcome"><div><small>YOUR STUDIES</small><h1>My Learning</h1></div></div><div className="course-grid">{courses.slice(0,3).map(c=><article className="course-card" key={c.id} onClick={()=>onSelectCourse(c)}><div className="course-image"><img src={c.image} alt=""/></div><div className="course-body"><small>{c.category}</small><h3>{c.title}</h3><CourseProgress course={c}/></div></article>)}</div></div>}
+function Learning({onSelectCourse}){return <div><div className="welcome compact-welcome"><div><small>YOUR STUDIES</small><h1>My Learning</h1></div></div><div className="course-grid">{courses.slice(0,3).map(c=><motion.article className="course-card" key={c.id} onClick={()=>onSelectCourse(c)} initial="rest" whileHover="hover" whileFocus="hover"><div className="course-image"><CourseArtworkImage src={c.image}/></div><div className="course-body"><small>{c.category}</small><h3>{c.title}</h3><CourseProgress course={c}/></div></motion.article>)}</div></div>}
 function Paths({onSelectCourse}) {
   const storageKey='philosophia-path-progress'
   const [completedByPath,setCompletedByPath]=useState(()=>readStoredObject(storageKey))

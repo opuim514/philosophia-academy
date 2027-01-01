@@ -1,20 +1,16 @@
 import { useMemo, useState } from 'react'
 import { ArrowUpRight, Clock3 } from 'lucide-react'
+import { motion } from 'framer-motion'
 import CourseProgress from './CourseProgress'
+import CourseArtworkImage from './CourseArtworkImage'
 
 const disciplines=['All','Theology','Metaphysics','Epistemology','Ethics & Politics','Logic & Debate']
 const levels=['All','Foundational','Essential','Intermediate','Advanced']
 
 function CourseArtwork({ course, index }) {
-  const [failed,setFailed]=useState(false)
   return (
     <div className="catalog-art">
-      <img
-        src={failed || course.id==='logi-101'?`${import.meta.env.BASE_URL}images/academy-bust.png`:course.image}
-        alt={`${course.title} illustration`}
-        loading="lazy"
-        onError={()=>setFailed(true)}
-      />
+      <CourseArtworkImage src={course.image} alt={`${course.title} illustration`}/>
       <span>{course.category}</span>
       <b>0{index+1}</b>
     </div>
@@ -44,7 +40,7 @@ export default function CoursesCatalog({ courses, onSelectCourse }) {
       {filtered.length===0?(
         <div className="catalog-empty"><h2>No courses match this view</h2><p>Try another discipline or level.</p></div>
       ):(
-        <div className="catalog-grid">{filtered.map((course,index)=><button type="button" className="catalog-card" key={course.id} onClick={()=>onSelectCourse(course)}>
+        <div className="catalog-grid">{filtered.map((course,index)=><motion.button type="button" className="catalog-card" key={course.id} onClick={()=>onSelectCourse(course)} initial="rest" whileHover="hover" whileFocus="hover">
           <CourseArtwork course={course} index={index}/>
           <div className="catalog-card-content">
             <small>{course.category} · {course.level}</small>
@@ -52,7 +48,7 @@ export default function CoursesCatalog({ courses, onSelectCourse }) {
             <CourseProgress course={course}/>
             <div className="catalog-card-footer"><span><Clock3/>{course.duration}</span><ArrowUpRight/></div>
           </div>
-        </button>)}</div>
+        </motion.button>)}</div>
       )}
     </main>
   )
