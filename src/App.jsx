@@ -16,6 +16,8 @@ import { pathLessonContent } from './lib/pathLessonContent'
 import './App.css'
 import './ReferenceTheme.css'
 
+const bustImage = `${import.meta.env.BASE_URL}images/academy-bust.png`
+
 const courses = [
   { id:'meta-101', category:'Metaphysics', code:'MET-01', title:'Introduction to Metaphysics', instructor:'Dr. Julian K. Vance', lessons:21, duration:'24 Hours', level:'Intermediate', description:'Examine ontology, causality, the problem of universals, and the architecture of possible worlds from Aristotle to Kripke.', image:'https://images.pexels.com/photos/21378353/pexels-photo-21378353.jpeg?auto=compress&cs=tinysrgb&w=900' },
   { id:'theo-201', category:'Theology', code:'THE-02', title:'Philosophy of Religion / Theology', instructor:'Prof. Beatrice Althaus', lessons:15, duration:'30 Hours', level:'Advanced', description:'Investigate cosmological, teleological, and ontological arguments, divine simplicity, and the problem of evil across traditions.', image:'https://images.unsplash.com/photo-1591865986097-77712322981b?auto=format&fit=crop&w=900&q=85' },
@@ -144,7 +146,7 @@ function Landing({ enterApp, openSample }) {
         </motion.div>
         <motion.div className="hero-visual" initial={{opacity:0,x:40}} animate={{opacity:1,x:0}} transition={{duration:1.2,ease:[.16,1,.3,1]}}>
           <div className="statue-frame">
-            <img src="/images/academy-bust.png" alt="Classical marble bust in dramatic light"/>
+            <img src={bustImage} alt="Classical marble bust in dramatic light"/>
           </div>
           <div className="orbital ring-one"/>
           <div className="orbital ring-two"/>
@@ -317,7 +319,7 @@ function Dashboard({setActive,openCourse}) {
         </div>
       </div>
       <div className="dashboard-art">
-        <div className="dashboard-portrait"><img src="/images/academy-bust.png" alt="Classical marble philosopher bust"/></div>
+        <div className="dashboard-portrait"><img src={bustImage} alt="Classical marble philosopher bust"/></div>
         <div className="dashboard-orbit"/>
         <span className="dashboard-vertical left">VERITAS</span>
         <span className="dashboard-vertical right">VERITAS</span>
@@ -343,7 +345,7 @@ function Dashboard({setActive,openCourse}) {
       <div className="home-section-heading"><div><small>CURRICULUM · FACULTATES SEX</small><h2>Your Curriculum</h2></div>      <button onClick={()=>setActive('catalog')}>Explore all courses <ArrowRight/></button></div>
       <div className="home-course-grid">{courses.slice(0,3).map((course,index)=>
         <article className="home-course-card" key={course.id}>
-          <button className="home-course-image" onClick={()=>openCourse(course)} aria-label={`Open ${course.title}`}><img src={course.id==='logi-101'?'/images/academy-bust.png':course.image} alt=""/><span>{course.code}</span><b>0{index+1}</b></button>
+          <button className="home-course-image" onClick={()=>openCourse(course)} aria-label={`Open ${course.title}`}><img src={course.id==='logi-101'?bustImage:course.image} alt=""/><span>{course.code}</span><b>0{index+1}</b></button>
           <div className="home-course-content"><small>{course.category} · {course.level}</small><h3>{course.title}</h3><p>{course.description}</p><div className="home-course-progress"><div><span>Continue your studies</span><strong>{course.id==='meta-101'?'42%':course.id==='theo-201'?'18%':'0%'}</strong></div><i><b style={{width:course.id==='meta-101'?'42%':course.id==='theo-201'?'18%':'0%'}}/></i></div><button className="home-course-open" onClick={()=>openCourse(course)}>Open course <ArrowRight/></button></div>
         </article>)}</div>
     </section>
@@ -391,7 +393,7 @@ function CoursesView({selected,onBack}) {
   }
   return <div className="courses-view">
     <button className="back-link" onClick={onBack}><ArrowLeft/> BACK TO CATALOGUE</button>
-    <div className="course-detail-hero"><div><small>{selected.category} · {selected.code}</small><h1>{selected.title}</h1><p>with {selected.instructor}</p></div><img src={selected.id==='logi-101'?'/images/academy-bust.png':selected.image} alt=""/></div>
+    <div className="course-detail-hero"><div><small>{selected.category} · {selected.code}</small><h1>{selected.title}</h1><p>with {selected.instructor}</p></div><img src={selected.id==='logi-101'?bustImage:selected.image} alt=""/></div>
     <div className="detail-tabs"><button className={tab==='overview'?'active':''} onClick={()=>setTab('overview')}>Course Overview</button><button className={tab==='reader'?'active':''} onClick={()=>setTab('reader')}>Lesson Reader</button><button className={tab==='quiz'?'active':''} onClick={()=>setTab('quiz')}>Quiz</button></div>
     {tab==='overview'&&<div className="course-detail-grid"><aside className="syllabus"><h3>Syllabus</h3>{syllabus.slice(0,4).map((title,i)=><details open={i===lessonIndex} key={title}><summary><span>Lesson {String(i+1).padStart(2,'0')}</span><b>{title}</b>{i>1?<LockKeyhole/>:<ChevronDown/>}</summary><button className={i===lessonIndex?'lesson active':'lesson'} onClick={()=>{setLessonIndex(i);setTab('reader')}}><span>{String(i+1).padStart(2,'0')}</span><p>{title}<small>{i===lessonIndex?'Current lesson':'Open lesson'}</small></p></button></details>)}</aside><div className="overview-copy"><small>ABOUT THIS COURSE · {selected.code}</small><h2>{selected.title}</h2><p>{selected.description}</p></div></div>}
     {tab==='reader'&&<div className="reader-layout"><article className={`lesson-reader ${font}`}><div className="lesson-reader-heading"><small>{selected.category} · LESSON {String(lessonIndex+1).padStart(2,'0')}</small><h1>{currentLessonTitle}</h1><p>{selected.title}</p></div>{selected.id==='meta-101'?<AcademicLesson notes={reflection} onNotesChange={value=>{setReflection(value);setSaved(false)}} onSaveNotes={()=>{localStorage.setItem(`lesson-notes-${selected.id}`,reflection);setSaved(true)}} onComplete={completeLesson}/>:currentPathLesson?<div className="path-lesson-content"><p>{coursePath.outline[lessonIndex][1]}</p>{currentPathLesson.paragraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}<p className="path-lesson-practice"><strong>Practice</strong>{currentPathLesson.practice.replace(/^Practice:\s*/, '')}</p><p className="path-lesson-takeaway"><strong>Key idea</strong>{currentPathLesson.takeaway}</p><p className="path-lesson-reflection"><strong>Reflect</strong>{currentPathLesson.reflection}</p></div>:<p>{selected.description}</p>}{selected.id!=='meta-101'&&<button className="gold-button" onClick={completeLesson}>Mark lesson complete <ArrowRight/></button>}{saved&&<p className="reflection-saved" role="status">Reflection saved to your lesson notes.</p>}</article><aside className="marginalia"><div className="font-toggle"><button className={font==='serif'?'active':''} onClick={()=>setFont('serif')}>Serif</button><button className={font==='sans'?'active':''} onClick={()=>setFont('sans')}>Sans</button></div><h3>Marginalia</h3><div><small>{selected.code}</small><b>{selected.category}</b><p>{selected.description}</p></div></aside></div>}

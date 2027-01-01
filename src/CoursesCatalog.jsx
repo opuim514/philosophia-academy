@@ -9,7 +9,7 @@ function CourseArtwork({ course, index }) {
   return (
     <div className="catalog-art">
       <img
-        src={failed || course.id==='logi-101'?'/images/academy-bust.png':course.image}
+        src={failed || course.id==='logi-101'?`${import.meta.env.BASE_URL}images/academy-bust.png`:course.image}
         alt={`${course.title} illustration`}
         loading="lazy"
         onError={()=>setFailed(true)}
