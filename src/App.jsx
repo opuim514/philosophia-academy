@@ -14,6 +14,10 @@ import Quiz from './Quiz'
 import CoursesCatalog from './CoursesCatalog'
 import { pathLessonContent } from './lib/pathLessonContent'
 import { askTutor, localFallback } from './lib/aiTutor'
+import CourseProgress from './CourseProgress'
+import PathLessonReader from './PathLessonReader'
+import { courseQuizzes } from './lib/courseQuizzes'
+import { completeLesson, coursePercent, resumeLesson, resumePoint, saveQuizResult, visitLesson } from './lib/progress'
 import './App.css'
 import './ReferenceTheme.css'
 
@@ -187,7 +191,7 @@ function Landing({ enterApp, openSample }) {
         <div className="course-grid">{visibleCourses.map((course,index) =>
           <article className="course-card" key={course.id} data-testid={`course-card-${course.id}`} onClick={() => enterApp(course)}>
             <div className="course-image"><img src={course.image} alt="" /><span>{course.code}</span><b>0{index+1}</b></div>
-            <div className="course-body"><small>{course.category} · {course.level}</small><h3>{course.title}</h3><p>{course.description}</p><div className="course-meta"><span><UserRound/> {course.instructor}</span></div><div className="course-footer"><span><BookOpen/> {course.lessons} lessons</span><span><Clock3/> {course.duration}</span><button data-testid={`course-enroll-btn-${course.id}`} onClick={(e)=>{e.stopPropagation();enterApp(course)}} aria-label={`Enroll in ${course.title}`}><ArrowRight/></button></div></div>
+            <div className="course-body"><small>{course.category} · {course.level}</small><h3>{course.title}</h3><p>{course.description}</p><CourseProgress course={course}/><div className="course-meta"><span><UserRound/> {course.instructor}</span></div><div className="course-footer"><span><BookOpen/> {course.lessons} lessons</span><span><Clock3/> {course.duration}</span><button data-testid={`course-enroll-btn-${course.id}`} onClick={(e)=>{e.stopPropagation();enterApp(course)}} aria-label={`Enroll in ${course.title}`}><ArrowRight/></button></div></div>
           </article>)}</div>
       </motion.section>
 
@@ -256,8 +260,10 @@ function AppShell({ leaveApp, initialCourse, initialView='dashboard' }) {
   const selectNav=(key)=>{
     setActive(key); setSidebar(false)
   }
-  const openCourse=course=>{
+  const [courseTab,setCourseTab]=useState('overview')
+  const openCourse=(course,tab='overview')=>{
     if(!course) return
+    setCourseTab(tab)
     setSelectedCourse(course)
     setActive('courses')
     setSidebar(false)
@@ -282,7 +288,7 @@ function AppShell({ leaveApp, initialCourse, initialView='dashboard' }) {
         <div className="app-content">
           {active==='dashboard'&&<Dashboard openCourse={openCourse} setActive={setActive}/>}
           {active==='catalog'&&<CoursesCatalog courses={courses} onSelectCourse={openCourse}/>}
-          {active==='courses'&&<CoursesView key={selectedCourse.id} selected={selectedCourse} onBack={()=>setActive('catalog')}/>}
+          {active==='courses'&&<CoursesView key={selectedCourse.id} selected={selectedCourse} initialTab={courseTab} onBack={()=>{setCourseTab('overview');setActive('catalog')}}/>}
           {active==='tutor'&&<Tutor course={selectedCourse}/>}
           {active==='disputation'&&<Disputation onAwardPoints={points=>{const total=xp+points;localStorage.setItem('philosophia-xp',String(total));setXp(total)}}/>}
           {active==='recommendations'&&<Recommendations courses={courses} onSelectCourse={openCourse}/>}
@@ -308,6 +314,7 @@ function Dashboard({setActive,openCourse}) {
     {icon:Lightbulb,roman:'III',span:'compact',title:'Practical Wisdom (Phronesis)',description:'Philosophy is an operating system for ethical decisions, cognitive resilience, and considered public discourse.'},
     {icon:Sparkles,roman:'IV',span:'large',title:'The Living Dialectic',description:'Test your premises with the Socratic tutor. It interrogates assumptions until truth begins to crystallize.'},
   ]
+  const resume=resumePoint(courses)
   return <div className="dashboard">
     <section className="dashboard-hero">
       <div className="dashboard-hero-copy">
@@ -347,21 +354,37 @@ function Dashboard({setActive,openCourse}) {
       <div className="home-course-grid">{courses.slice(0,3).map((course,index)=>
         <article className="home-course-card" key={course.id}>
           <button className="home-course-image" onClick={()=>openCourse(course)} aria-label={`Open ${course.title}`}><img src={course.id==='logi-101'?bustImage:course.image} alt=""/><span>{course.code}</span><b>0{index+1}</b></button>
-          <div className="home-course-content"><small>{course.category} · {course.level}</small><h3>{course.title}</h3><p>{course.description}</p><div className="home-course-progress"><div><span>Continue your studies</span><strong>{course.id==='meta-101'?'42%':course.id==='theo-201'?'18%':'0%'}</strong></div><i><b style={{width:course.id==='meta-101'?'42%':course.id==='theo-201'?'18%':'0%'}}/></i></div><button className="home-course-open" onClick={()=>openCourse(course)}>Open course <ArrowRight/></button></div>
+          <div className="home-course-content"><small>{course.category} · {course.level}</small><h3>{course.title}</h3><p>{course.description}</p><CourseProgress course={course} label="Continue your studies"/><button className="home-course-open" onClick={()=>openCourse(course)}>Open course <ArrowRight/></button></div>
         </article>)}</div>
     </section>
     <div className="dash-grid">
-      <section className="current-course"><div className="course-banner"><img src={courses[0].image} alt=""/><div><small>CURRENT STUDIES · MET-01</small><h2>Introduction to Metaphysics</h2><p>Module II · Substance &amp; Accidents</p></div></div><div className="progress-row"><div><span>42% complete</span><div className="progress"><i/></div></div><button className="gold-button" onClick={()=>setActive('courses')}>Resume Lesson <ArrowRight/></button></div></section>
-      <section className="daily-card"><small>DAILY REFLECTION</small><div className="daily-icon">“</div><h3>What makes a human act voluntary?</h3><p>Consider the distinction between choice, intention, and external compulsion.</p><button>Write Reflection <ChevronRight/></button></section>
-      <section className="activity"><div className="panel-title"><h3>Recent Study</h3><button>View all</button></div>{courses.slice(0,3).map((c,i)=><div className="study-row" key={c.id}><div><b>{c.code}</b></div><span><strong>{c.title}</strong><small>{i===0?'42% complete':i===1?'Lesson 8 / 22':'Completed'}</small></span><ChevronRight/></div>)}</section>
+      {resume&&<section className="current-course"><div className="course-banner"><img src={resume.course.image} alt=""/><div><small>CONTINUE WHERE YOU LEFT OFF · {resume.course.code}</small><h2>{resume.course.title}</h2><p>Lesson {String(resume.lessonIndex+1).padStart(2,'0')}</p></div></div><div className="progress-row"><div><span>{resume.percent}% complete</span><div className="progress"><i style={{width:`${resume.percent}%`}}/></div></div><button className="gold-button" onClick={()=>openCourse(resume.course,'reader')}>Resume Lesson <ArrowRight/></button></div></section>}
+      <section className="daily-card" style={resume?undefined:{gridColumn:'1 / -1'}}><small>DAILY REFLECTION</small><div className="daily-icon">“</div><h3>What makes a human act voluntary?</h3><p>Consider the distinction between choice, intention, and external compulsion.</p><button>Write Reflection <ChevronRight/></button></section>
+      <section className="activity"><div className="panel-title"><h3>Recent Study</h3><button>View all</button></div>{courses.slice(0,3).map(c=><div className="study-row" key={c.id}><div><b>{c.code}</b></div><span><strong>{c.title}</strong><small>{coursePercent(c)}% complete</small></span><ChevronRight/></div>)}</section>
       <section className="wisdom-score"><small>WEEKLY WISDOM</small><div className="score-ring"><span>68</span><small>/100</small></div><p><b>+12</b> points this week</p></section>
     </div>
   </div>
 }
 
-function CoursesView({selected,onBack}) {
-  const [tab,setTab]=useState('overview')
-  const [lessonIndex,setLessonIndex]=useState(0)
+function CoursesView({selected,initialTab,onBack}) {
+  const [tab,setTab]=useState(initialTab)
+  const [lessonIndex,setLessonIndex]=useState(()=>resumeLesson(selected))
+  const lessonEndRef=useRef(null)
+  useEffect(()=>{
+    if(tab!=='reader') return
+    visitLesson(selected.id,lessonIndex)
+    const end=lessonEndRef.current
+    const reached=()=>end.getBoundingClientRect().bottom<=window.innerHeight
+    // A lesson that fits on screen is completed by its button or quiz instead.
+    if(reached()) return
+    const onScroll=()=>{
+      if(!reached()) return
+      completeLesson(selected.id,lessonIndex)
+      window.removeEventListener('scroll',onScroll,true)
+    }
+    window.addEventListener('scroll',onScroll,true)
+    return ()=>window.removeEventListener('scroll',onScroll,true)
+  },[tab,lessonIndex,selected.id])
   const [reflection,setReflection]=useState(()=>localStorage.getItem(`lesson-notes-${selected.id}`) || '')
   const [saved,setSaved]=useState(false)
   const [font,setFont]=useState('serif')
@@ -378,18 +401,20 @@ function CoursesView({selected,onBack}) {
   const currentPathLesson=coursePath?.outline?.[lessonIndex]
     ?pathLessonContent[selected.id][currentLessonTitle]
     :null
-  const quiz=[
-    ['Which distinction did Aristotle make central to substance?', ['Form and matter','Mind and body','Faith and reason','Self and other'],0],
-    ['A universal is most closely associated with?', ['Particular exemplars','Accidental properties','Possible worlds','Moral duty'],0],
-    ['The doctrine of substance primarily asks?', ['What endures','What is useful','What is proved','What is visible'],0]
-  ]
+  const quiz=courseQuizzes[selected.id]
   const choose=i=>{ if(submitted)return; const n=[...answers];n[quizIndex]=i;setAnswers(n)}
-  const next=()=>{ if(quizIndex<quiz.length-1)setQuizIndex(quizIndex+1);else setSubmitted(true)}
   const score=answers.filter((a,i)=>a===quiz[i][2]).length
-  const completeLesson=()=>{
-    const key='philosophia-completed-lessons'
-    const completed=readStoredArray(key)
-    if(!completed.includes(selected.id)) localStorage.setItem(key,JSON.stringify([...completed,selected.id]))
+  const finishQuiz=(correctCount,total)=>{
+    saveQuizResult(selected,correctCount,total)
+    completeLesson(selected.id,lessonIndex)
+  }
+  const next=()=>{
+    if(quizIndex<quiz.length-1) { setQuizIndex(quizIndex+1); return }
+    finishQuiz(score,quiz.length)
+    setSubmitted(true)
+  }
+  const markComplete=()=>{
+    completeLesson(selected.id,lessonIndex)
     setTab('quiz')
   }
   return <div className="courses-view">
@@ -397,7 +422,7 @@ function CoursesView({selected,onBack}) {
     <div className="course-detail-hero"><div><small>{selected.category} · {selected.code}</small><h1>{selected.title}</h1><p>with {selected.instructor}</p></div><img src={selected.id==='logi-101'?bustImage:selected.image} alt=""/></div>
     <div className="detail-tabs"><button className={tab==='overview'?'active':''} onClick={()=>setTab('overview')}>Course Overview</button><button className={tab==='reader'?'active':''} onClick={()=>setTab('reader')}>Lesson Reader</button><button className={tab==='quiz'?'active':''} onClick={()=>setTab('quiz')}>Quiz</button></div>
     {tab==='overview'&&<div className="course-detail-grid"><aside className="syllabus"><h3>Syllabus</h3>{syllabus.slice(0,4).map((title,i)=><details open={i===lessonIndex} key={title}><summary><span>Lesson {String(i+1).padStart(2,'0')}</span><b>{title}</b>{i>1?<LockKeyhole/>:<ChevronDown/>}</summary><button className={i===lessonIndex?'lesson active':'lesson'} onClick={()=>{setLessonIndex(i);setTab('reader')}}><span>{String(i+1).padStart(2,'0')}</span><p>{title}<small>{i===lessonIndex?'Current lesson':'Open lesson'}</small></p></button></details>)}</aside><div className="overview-copy"><small>ABOUT THIS COURSE · {selected.code}</small><h2>{selected.title}</h2><p>{selected.description}</p></div></div>}
-    {tab==='reader'&&<div className="reader-layout"><article className={`lesson-reader ${font}`}><div className="lesson-reader-heading"><small>{selected.category} · LESSON {String(lessonIndex+1).padStart(2,'0')}</small><h1>{currentLessonTitle}</h1><p>{selected.title}</p></div>{selected.id==='meta-101'?<AcademicLesson notes={reflection} onNotesChange={value=>{setReflection(value);setSaved(false)}} onSaveNotes={()=>{localStorage.setItem(`lesson-notes-${selected.id}`,reflection);setSaved(true)}} onComplete={completeLesson}/>:currentPathLesson?<div className="path-lesson-content"><p>{coursePath.outline[lessonIndex][1]}</p>{currentPathLesson.paragraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}<p className="path-lesson-practice"><strong>Practice</strong>{currentPathLesson.practice.replace(/^Practice:\s*/, '')}</p><p className="path-lesson-takeaway"><strong>Key idea</strong>{currentPathLesson.takeaway}</p><p className="path-lesson-reflection"><strong>Reflect</strong>{currentPathLesson.reflection}</p></div>:<p>{selected.description}</p>}{selected.id!=='meta-101'&&<button className="gold-button" onClick={completeLesson}>Mark lesson complete <ArrowRight/></button>}{saved&&<p className="reflection-saved" role="status">Reflection saved to your lesson notes.</p>}</article><aside className="marginalia"><div className="font-toggle"><button className={font==='serif'?'active':''} onClick={()=>setFont('serif')}>Serif</button><button className={font==='sans'?'active':''} onClick={()=>setFont('sans')}>Sans</button></div><h3>Marginalia</h3><div><small>{selected.code}</small><b>{selected.category}</b><p>{selected.description}</p></div></aside></div>}
+    {tab==='reader'&&<div className="reader-layout"><article className={`lesson-reader ${font}`}><div className="lesson-reader-heading"><small>{selected.category} · LESSON {String(lessonIndex+1).padStart(2,'0')}</small><h1>{currentLessonTitle}</h1><p>{selected.title}</p></div>{selected.id==='meta-101'?<AcademicLesson notes={reflection} onNotesChange={value=>{setReflection(value);setSaved(false)}} onSaveNotes={()=>{localStorage.setItem(`lesson-notes-${selected.id}`,reflection);setSaved(true)}} onComplete={markComplete} onQuizComplete={finishQuiz}/>:currentPathLesson?<PathLessonReader title={currentLessonTitle} summary={coursePath.outline[lessonIndex][1]} lesson={currentPathLesson}/>:<p>{selected.description}</p>}{selected.id!=='meta-101'&&<button className="gold-button" onClick={markComplete}>Mark lesson complete <ArrowRight/></button>}{saved&&<p className="reflection-saved" role="status">Reflection saved to your lesson notes.</p>}<div ref={lessonEndRef}/></article><aside className="marginalia"><div className="font-toggle"><button className={font==='serif'?'active':''} onClick={()=>setFont('serif')}>Serif</button><button className={font==='sans'?'active':''} onClick={()=>setFont('sans')}>Sans</button></div><h3>Marginalia</h3><div><small>{selected.code}</small><b>{selected.category}</b><p>{selected.description}</p></div></aside></div>}
     {tab==='quiz'&&<div className="quiz"><div className="quiz-progress"><span>Question {quizIndex+1} of {quiz.length}</span><div><i style={{width:`${((quizIndex+1)/quiz.length)*100}%`}}/></div></div>{submitted?<div className="score"><small>ASSESSMENT COMPLETE</small><h2>{score===quiz.length?'Distinguished Dialectician':score>=2?'Accomplished Scholar':'Aspiring Philosopher'}</h2><strong>{score}/{quiz.length}</strong><p>You answered {score} of {quiz.length} questions correctly.</p><button className="gold-button" onClick={()=>{setSubmitted(false);setQuizIndex(0);setAnswers([])}}>Retake Quiz</button></div>:<><h2>{quiz[quizIndex][0]}</h2><div className="quiz-options">{quiz[quizIndex][1].map((o,i)=><button key={o} data-testid={`quiz-option-${i}`} className={answers[quizIndex]===i?'selected':''} onClick={()=>choose(i)}><span>{['A','B','C','D'][i]}</span>{o}</button>)}</div>{answers[quizIndex]!=null&&<p className={answers[quizIndex]===quiz[quizIndex][2]?'feedback correct':'feedback wrong'}>{answers[quizIndex]===quiz[quizIndex][2]?'Correct.':'Not quite. Review the foundational distinction and try this lesson again.'}</p>}<button className="gold-button" data-testid="quiz-submit-button" disabled={answers[quizIndex]==null} onClick={next}>{quizIndex===quiz.length-1?'Submit Assessment':'Continue'} <ArrowRight/></button></>}</div>}
   </div>
 }
@@ -520,7 +545,7 @@ function Forum(){
   return <div className="forum-view"><div className="welcome compact-welcome"><div><small>AGORA · DIALOGUE</small><h1>Community Forum</h1></div><button className="gold-button" data-testid="forum-new-topic-button" onClick={()=>setTopics(t=>[{title:'Untitled inquiry—let us begin',author:'Alex Rowan',replies:0},...t])}>New Topic</button></div><div className="forum-list">{topics.map((t,i)=><article key={t.title+i}><div className="avatar">{t.author.split(' ').map(x=>x[0]).join('')}</div><div><small>DISCUSSION · {i+1} HOURS AGO</small><h3>{t.title}</h3><p>Started by {t.author}</p></div><span><MessageCircle/> {t.replies}</span></article>)}</div></div>
 }
 
-function Learning({onSelectCourse}){return <div><div className="welcome compact-welcome"><div><small>YOUR STUDIES</small><h1>My Learning</h1></div></div><div className="course-grid">{courses.slice(0,3).map(c=><article className="course-card" key={c.id} onClick={()=>onSelectCourse(c)}><div className="course-image"><img src={c.image} alt=""/></div><div className="course-body"><small>{c.category}</small><h3>{c.title}</h3><div className="progress"><i style={{width:c.id==='meta-101'?'42%':'68%'}}/></div></div></article>)}</div></div>}
+function Learning({onSelectCourse}){return <div><div className="welcome compact-welcome"><div><small>YOUR STUDIES</small><h1>My Learning</h1></div></div><div className="course-grid">{courses.slice(0,3).map(c=><article className="course-card" key={c.id} onClick={()=>onSelectCourse(c)}><div className="course-image"><img src={c.image} alt=""/></div><div className="course-body"><small>{c.category}</small><h3>{c.title}</h3><CourseProgress course={c}/></div></article>)}</div></div>}
 function Paths({onSelectCourse}) {
   const storageKey='philosophia-path-progress'
   const [completedByPath,setCompletedByPath]=useState(()=>readStoredObject(storageKey))
@@ -530,6 +555,7 @@ function Paths({onSelectCourse}) {
     const updated={...completedByPath,[courseId]:next}
     localStorage.setItem(storageKey,JSON.stringify(updated))
     setCompletedByPath(updated)
+    if(next.includes(lessonIndex)) visitLesson(courseId,lessonIndex)
   }
 
   return <div>

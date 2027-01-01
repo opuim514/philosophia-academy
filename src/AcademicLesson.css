@@ -22,7 +22,10 @@
 .argument-card li{padding:4px 0}
 .argument-card li b,.argument-conclusion b,.reply-text b{color:var(--gold)}
 .argument-card .argument-conclusion{padding-top:11px!important;border-top:1px solid rgba(212,175,55,.1)}
-.lesson-body p{max-width:70ch;margin:0 0 17px;font-family:Cormorant Garamond,serif;font-size:19px;line-height:1.85;color:#D2CCBE}
+.academic-callout{margin:28px 0 0;padding:18px 22px;border-left:2px solid rgba(212,175,55,.45);background:rgba(212,175,55,.04);font-size:20px;line-height:1.75;color:#D2CCBE}
+.academic-callout strong{display:block;margin-bottom:8px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+.academic-lesson .reflection{border-width:0 0 0 2px;border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.04)}
+.lesson-body p{max-width:70ch;margin:0 0 28px;font-family:Cormorant Garamond,serif;font-size:19px;line-height:1.85;color:#D2CCBE}
 .lesson-body .lesson-body-lead:first-letter{float:left;padding:6px 8px 0 0;color:var(--gold);font-size:64px;line-height:.8}
 .lesson-body-heading-2{margin:28px 0 13px;border-top:1px solid rgba(212,175,55,.12);padding-top:20px;font-family:Cinzel,serif;font-size:18px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--ivory)}
 .lesson-body-heading-3{margin:20px 0 10px;font-family:Cormorant Garamond,serif;font-size:22px;font-weight:600;color:var(--ivory)}

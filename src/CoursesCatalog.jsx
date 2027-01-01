@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ArrowUpRight, Clock3 } from 'lucide-react'
+import CourseProgress from './CourseProgress'
 
 const disciplines=['All','Theology','Metaphysics','Epistemology','Ethics & Politics','Logic & Debate']
 const levels=['All','Foundational','Essential','Intermediate','Advanced']
@@ -48,6 +49,7 @@ export default function CoursesCatalog({ courses, onSelectCourse }) {
           <div className="catalog-card-content">
             <small>{course.category} · {course.level}</small>
             <h2>{course.title}</h2><p>{course.description}</p>
+            <CourseProgress course={course}/>
             <div className="catalog-card-footer"><span><Clock3/>{course.duration}</span><ArrowUpRight/></div>
           </div>
         </button>)}</div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, Brain, Compass, Sparkles, Target } from 'lucide-react'
+import CourseProgress from './CourseProgress'
 
 export default function Recommendations({ courses, onSelectCourse }) {
   const [recommendations,setRecommendations]=useState(null)
@@ -28,7 +29,7 @@ export default function Recommendations({ courses, onSelectCourse }) {
         <section className="recommendation-results">
           <div className="recommendation-insight"><Target/><div><small>A SUGGESTED STUDY SEQUENCE</small><p>Start with the foundations of knowledge, move into the structure of reality, then apply what you have learned to the examined life.</p></div></div>
           {recommendations.map((item,index)=><article className="recommendation-card" key={item.course.id}>
-            <div className="recommendation-rank">0{index+1}</div><div className="recommendation-copy"><small>{item.priority} · {item.course.category}</small><h2>{item.course.title}</h2><p>{item.course.description}</p><div><b>Why this course</b><p>{item.reason}</p></div><button className="gold-button" onClick={()=>onSelectCourse(item.course)}>Start Course <ArrowRight/></button></div>
+            <div className="recommendation-rank">0{index+1}</div><div className="recommendation-copy"><small>{item.priority} · {item.course.category}</small><h2>{item.course.title}</h2><p>{item.course.description}</p><div><b>Why this course</b><p>{item.reason}</p></div><CourseProgress course={item.course}/><button className="gold-button" onClick={()=>onSelectCourse(item.course)}>Start Course <ArrowRight/></button></div>
           </article>)}
           <button className="recommendation-refresh" onClick={generate}><Compass/> Refresh study sequence</button>
         </section>

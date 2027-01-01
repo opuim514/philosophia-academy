@@ -1,0 +1,6 @@
+.lesson-reader .path-reader{max-width:68ch}
+.lesson-reader .path-reader p{margin:0 0 28px}
+.lesson-reader .path-reader p.path-reader-summary{font-style:italic;color:#B5AA91}
+.lesson-reader .path-reader h2{margin:44px 0 16px;padding-top:24px;border-top:1px solid rgba(212,175,55,.15);font-family:Cinzel,serif;font-size:18px;font-weight:400;line-height:1.5;letter-spacing:.1em;text-transform:uppercase;color:var(--ivory)}
+.lesson-callout{margin:32px 0;padding:18px 22px;border-left:2px solid rgba(212,175,55,.45);background:rgba(212,175,55,.04);font-size:18px;line-height:1.75;color:#D2CCBE}
+.lesson-callout strong{display:block;margin-bottom:8px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}

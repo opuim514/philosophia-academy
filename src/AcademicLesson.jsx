@@ -96,7 +96,7 @@ function LessonSection({ index, title, children }) {
   )
 }
 
-function LessonTest({ questions }) {
+function LessonTest({ questions, onFinish }) {
   const [questionIndex, setQuestionIndex] = useState(0)
   const [answer, setAnswer] = useState(null)
   const [score, setScore] = useState(0)
@@ -113,6 +113,7 @@ function LessonTest({ questions }) {
   const next = () => {
     if (questionIndex === questions.length - 1) {
       setComplete(true)
+      onFinish?.(score, questions.length)
       return
     }
     setQuestionIndex(value => value + 1)
@@ -164,7 +165,7 @@ function LessonTest({ questions }) {
   )
 }
 
-export default function AcademicLesson({ notes, onNotesChange, onSaveNotes, onComplete }) {
+export default function AcademicLesson({ notes, onNotesChange, onSaveNotes, onComplete, onQuizComplete }) {
   const [selectedTerm, setSelectedTerm] = useState(null)
   const selectedDefinition = lesson.keyConcepts.find(concept => concept.term === selectedTerm)
 
@@ -173,6 +174,7 @@ export default function AcademicLesson({ notes, onNotesChange, onSaveNotes, onCo
       <LessonSection index={0} title="Overview">
         <LessonBody content={lesson.overview.join('\n\n')} terms={lesson.keyConcepts} onSelectTerm={setSelectedTerm}/>
         {selectedDefinition && <DefinitionCard term={selectedDefinition.term}>{selectedDefinition.definition}</DefinitionCard>}
+        <aside className="academic-callout"><strong>Key idea</strong>{lesson.arguments[1].conclusion}</aside>
       </LessonSection>
 
       <LessonSection index={1} title="Key Concepts">
@@ -204,7 +206,7 @@ export default function AcademicLesson({ notes, onNotesChange, onSaveNotes, onCo
       </LessonSection>
 
       <LessonSection index={5} title="Test Your Understanding">
-        <LessonTest questions={cleanedQuestions}/>
+        <LessonTest questions={cleanedQuestions} onFinish={onQuizComplete}/>
       </LessonSection>
 
       <LessonSection index={6} title="Further Reading">
