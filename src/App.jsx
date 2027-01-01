@@ -13,6 +13,7 @@ import Recommendations from './Recommendations'
 import Quiz from './Quiz'
 import CoursesCatalog from './CoursesCatalog'
 import CourseArtworkImage from './CourseArtworkImage'
+import SpotlightCard from './SpotlightCard'
 import { pathLessonContent } from './lib/pathLessonContent'
 import { askTutor, localFallback } from './lib/aiTutor'
 import CourseProgress from './CourseProgress'
@@ -191,10 +192,10 @@ function Landing({ enterApp, openSample }) {
         <div className="section-heading"><div><small>CURRICULUM · FACULTATES SEX</small><h2>Explore Our Courses</h2></div><p>Six cornerstone faculties forming the quadrivium of philosophical excellence.</p></div>
         <div className="filters">{['All Faculties','Theology','Metaphysics','Epistemology','Ethics & Politics','Logic & Debate'].map(item => <button key={item} className={category===item?'active':''} onClick={() => setCategory(item)}>{item}</button>)}</div>
         <div className="course-grid">{visibleCourses.map((course,index) =>
-          <motion.article className="course-card" key={course.id} data-testid={`course-card-${course.id}`} onClick={() => enterApp(course)} initial="rest" whileHover="hover" whileFocus="hover">
+          <SpotlightCard as="article" className="course-card" key={course.id} data-testid={`course-card-${course.id}`} onClick={() => enterApp(course)}>
             <div className="course-image"><CourseArtworkImage src={course.image}/><span>{course.code}</span><b>0{index+1}</b></div>
             <div className="course-body"><small>{course.category} · {course.level}</small><h3>{course.title}</h3><p>{course.description}</p><CourseProgress course={course}/><div className="course-meta"><span><UserRound/> {course.instructor}</span></div><div className="course-footer"><span><BookOpen/> {course.lessons} lessons</span><span><Clock3/> {course.duration}</span><button data-testid={`course-enroll-btn-${course.id}`} onClick={(e)=>{e.stopPropagation();enterApp(course)}} aria-label={`Enroll in ${course.title}`}><ArrowRight/></button></div></div>
-          </motion.article>)}</div>
+          </SpotlightCard>)}</div>
       </motion.section>
 
       <section id="about" className="cta-banner"><div><small>THE NEXT CHAPTER BEGINS WITH YOU</small><h2>Ready to Begin Your Intellectual Journey?</h2><p>Join thousands of thinkers reclaiming depth in an age of distraction.</p></div><div><button className="gold-button" onClick={enterApp}>Enroll in Philosophia Academy</button><button className="outline-button" onClick={enterApp}>Explore Free Syllabus Sample</button></div></section>
@@ -354,10 +355,10 @@ function Dashboard({setActive,openCourse}) {
     <section className="home-curriculum">
       <div className="home-section-heading"><div><small>CURRICULUM · FACULTATES SEX</small><h2>Your Curriculum</h2></div>      <button onClick={()=>setActive('catalog')}>Explore all courses <ArrowRight/></button></div>
       <div className="home-course-grid">{courses.slice(0,3).map((course,index)=>
-        <motion.article className="home-course-card" key={course.id} initial="rest" whileHover="hover" whileFocus="hover">
+        <SpotlightCard as="article" className="home-course-card" key={course.id}>
           <button className="home-course-image" onClick={()=>openCourse(course)} aria-label={`Open ${course.title}`}><CourseArtworkImage src={course.image}/><span>{course.code}</span><b>0{index+1}</b></button>
-          <div className="home-course-content"><small>{course.category} · {course.level}</small><h3>{course.title}</h3><p>{course.description}</p><CourseProgress course={course} label="Continue your studies"/><button className="home-course-open" onClick={()=>openCourse(course)}>Open course <ArrowRight/></button></div>
-        </motion.article>)}</div>
+          <div className="home-course-content"><small>{course.category} · {course.level}</small><h3>{course.title}</h3><p>{course.description}</p><CourseProgress course={course} label="Continue your studies"/><div className="home-course-footer"><span><BookOpen/> {course.lessons} lessons</span><button className="home-course-open" onClick={()=>openCourse(course)}>Open course <span className="course-arrow"><ArrowRight/></span></button></div></div>
+        </SpotlightCard>)}</div>
     </section>
     <div className="dash-grid">
       {resume&&<section className="current-course"><div className="course-banner"><img src={resume.course.image} alt=""/><div><small>CONTINUE WHERE YOU LEFT OFF · {resume.course.code}</small><h2>{resume.course.title}</h2><p>Lesson {String(resume.lessonIndex+1).padStart(2,'0')}</p></div></div><div className="progress-row"><div><span>{resume.percent}% complete</span><div className="progress"><i style={{width:`${resume.percent}%`}}/></div></div><button className="gold-button" onClick={()=>openCourse(resume.course,'reader')}>Resume Lesson <ArrowRight/></button></div></section>}
@@ -547,7 +548,7 @@ function Forum(){
   return <div className="forum-view"><div className="welcome compact-welcome"><div><small>AGORA · DIALOGUE</small><h1>Community Forum</h1></div><button className="gold-button" data-testid="forum-new-topic-button" onClick={()=>setTopics(t=>[{title:'Untitled inquiry—let us begin',author:'Alex Rowan',replies:0},...t])}>New Topic</button></div><div className="forum-list">{topics.map((t,i)=><article key={t.title+i}><div className="avatar">{t.author.split(' ').map(x=>x[0]).join('')}</div><div><small>DISCUSSION · {i+1} HOURS AGO</small><h3>{t.title}</h3><p>Started by {t.author}</p></div><span><MessageCircle/> {t.replies}</span></article>)}</div></div>
 }
 
-function Learning({onSelectCourse}){return <div><div className="welcome compact-welcome"><div><small>YOUR STUDIES</small><h1>My Learning</h1></div></div><div className="course-grid">{courses.slice(0,3).map(c=><motion.article className="course-card" key={c.id} onClick={()=>onSelectCourse(c)} initial="rest" whileHover="hover" whileFocus="hover"><div className="course-image"><CourseArtworkImage src={c.image}/></div><div className="course-body"><small>{c.category}</small><h3>{c.title}</h3><CourseProgress course={c}/></div></motion.article>)}</div></div>}
+function Learning({onSelectCourse}){return <div><div className="welcome compact-welcome"><div><small>YOUR STUDIES</small><h1>My Learning</h1></div></div><div className="course-grid">{courses.slice(0,3).map(c=><SpotlightCard as="article" className="course-card" key={c.id} onClick={()=>onSelectCourse(c)}><div className="course-image"><CourseArtworkImage src={c.image}/><span>{c.code}</span></div><div className="course-body"><small>{c.category}</small><h3>{c.title}</h3><p>{c.description}</p><CourseProgress course={c}/><div className="course-footer"><span><BookOpen/> {c.lessons} lessons</span><button onClick={e=>{e.stopPropagation();onSelectCourse(c)}} aria-label={`Open ${c.title}`}><ArrowRight/></button></div></div></SpotlightCard>)}</div></div>}
 function Paths({onSelectCourse}) {
   const storageKey='philosophia-path-progress'
   const [completedByPath,setCompletedByPath]=useState(()=>readStoredObject(storageKey))

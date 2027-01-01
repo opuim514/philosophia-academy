@@ -1,0 +1,4 @@
+.spotlight-card{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(212,175,55,.15);border-radius:2px;transition:border-color .25s ease}
+.spotlight-card:hover,.spotlight-card:focus-within{border-color:rgba(212,175,55,.4)}
+.spotlight-card-glow{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.spotlight-card:hover .spotlight-card-glow{opacity:1}

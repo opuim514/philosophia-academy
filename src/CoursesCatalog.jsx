@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { ArrowUpRight, Clock3 } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { ArrowRight, BookOpen, Clock3 } from 'lucide-react'
 import CourseProgress from './CourseProgress'
 import CourseArtworkImage from './CourseArtworkImage'
+import SpotlightCard from './SpotlightCard'
 
 const disciplines=['All','Theology','Metaphysics','Epistemology','Ethics & Politics','Logic & Debate']
 const levels=['All','Foundational','Essential','Intermediate','Advanced']
@@ -11,7 +11,7 @@ function CourseArtwork({ course, index }) {
   return (
     <div className="catalog-art">
       <CourseArtworkImage src={course.image} alt={`${course.title} illustration`}/>
-      <span>{course.category}</span>
+      <span>{course.code}</span>
       <b>0{index+1}</b>
     </div>
   )
@@ -40,15 +40,15 @@ export default function CoursesCatalog({ courses, onSelectCourse }) {
       {filtered.length===0?(
         <div className="catalog-empty"><h2>No courses match this view</h2><p>Try another discipline or level.</p></div>
       ):(
-        <div className="catalog-grid">{filtered.map((course,index)=><motion.button type="button" className="catalog-card" key={course.id} onClick={()=>onSelectCourse(course)} initial="rest" whileHover="hover" whileFocus="hover">
+        <div className="catalog-grid">{filtered.map((course,index)=><SpotlightCard as="button" type="button" className="catalog-card" key={course.id} onClick={()=>onSelectCourse(course)}>
           <CourseArtwork course={course} index={index}/>
           <div className="catalog-card-content">
             <small>{course.category} · {course.level}</small>
             <h2>{course.title}</h2><p>{course.description}</p>
             <CourseProgress course={course}/>
-            <div className="catalog-card-footer"><span><Clock3/>{course.duration}</span><ArrowUpRight/></div>
+            <div className="catalog-card-footer"><span><BookOpen/>{course.lessons} lessons</span><span><Clock3/>{course.duration}</span><span className="course-arrow"><ArrowRight/></span></div>
           </div>
-        </motion.button>)}</div>
+        </SpotlightCard>)}</div>
       )}
     </main>
   )
