@@ -6,7 +6,7 @@ This template provides a minimal setup to get React working in Vite with HMR and
 
 The tutor and Daily Disputation send the selected persona, recent messages and relevant course or question context to the configured Cloudflare Worker and OpenAI. Avoid sharing sensitive information in a dialogue. Conversations are also stored in the user's browser. OpenAI response storage is disabled in the request; provider retention policies still apply.
 
-The Worker in `worker/` uses `gpt-4.1-mini`. It requires the `OPENAI_API_KEY` Worker secret and both rate-limit bindings in `worker/wrangler.toml`. Deploy **to the existing Worker with the secret**, not a new one. From a terminal authenticated to the correct Cloudflare account with Wrangler installed:
+The Worker in `worker/` uses `gpt-4.1-mini`. It requires the `OPENAI_API_KEY` Worker secret and both rate-limit bindings in `worker/wrangler.toml`. For Cloudflare Workers Builds, connect the existing Worker to the repository, set the production branch to `main`, the root directory to `worker`, and the deploy command to `npx wrangler deploy`. Deploy **to the existing Worker with the secret**, not a new one. Alternatively, from a terminal authenticated to the correct Cloudflare account with Wrangler installed:
 
 ```sh
 cd worker
