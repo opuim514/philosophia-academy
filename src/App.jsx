@@ -13,7 +13,7 @@ import Recommendations from './Recommendations'
 import Quiz from './Quiz'
 import CoursesCatalog from './CoursesCatalog'
 import { pathLessonContent } from './lib/pathLessonContent'
-import { dialogueReply } from './lib/dialogue'
+import { askTutor, localFallback } from './lib/aiTutor'
 import './App.css'
 import './ReferenceTheme.css'
 
@@ -404,7 +404,7 @@ function CoursesView({selected,onBack}) {
 
 const tutorPersonas=[
   {id:'tutor',name:'Tutor',description:'Warm, erudite, concise'},
-  {id:'socrates',name:'Socrates',description:'Probes your assumptions, rarely answers'},
+  {id:'socrates',name:'Socrates',description:'Explores assumptions through dialogue'},
   {id:'aristotle',name:'Aristotle',description:'Defines terms and classifies causes'},
   {id:'aquinas',name:'Aquinas',description:'Objections, then a considered reply'},
 ]
@@ -435,7 +435,7 @@ function Tutor({course}) {
     messagesEndRef.current?.scrollIntoView({behavior:'smooth'})
   },[threads,storageKey])
 
-  const send=(value=input)=>{
+  const send=async (value=input)=>{
     const prompt=value.trim()
     if(!prompt||busy) return
     const history=messages
@@ -444,11 +444,17 @@ function Tutor({course}) {
     setBusy(true)
     setPinned(false)
     setThreads(previous=>({...previous,[persona]:[...(previous[persona]||[{role:'assistant',text:tutorGreetings[persona]}]),userMessage]}))
-    window.setTimeout(()=>{
-      const reply={role:'assistant',...dialogueReply(persona,prompt,history,course)}
+    try {
+      const text=await askTutor(persona,[...history,userMessage],course?`${course.title}: ${course.description}`:'')
+      const reply={role:'assistant',text}
       setThreads(previous=>({...previous,[persona]:[...(previous[persona]||history),reply]}))
+    } catch (error) {
+      console.error('AI tutor unavailable:',error)
+      const reply={role:'assistant',text:`AI tutor unavailable. Local fallback:\n\n${localFallback(prompt,persona)}`}
+      setThreads(previous=>({...previous,[persona]:[...(previous[persona]||history),reply]}))
+    } finally {
       setBusy(false)
-    },350)
+    }
   }
 
   const pinLatest=()=>{
@@ -462,17 +468,17 @@ function Tutor({course}) {
 
   const quickQuestions=['Explain the ontological argument','What is the problem of evil?','How does epistemology relate to faith?','Explain moral realism']
   return <div className="tutor-page">
-    <header className="tutor-page-heading"><div className="tutor-local-badge"><Brain/> LOCAL DEMO TUTOR</div><h1>Personal Philosophy Tutor</h1><p>Explore a question with a chosen philosophical method. Dialogue stays in this browser.</p></header>
+    <header className="tutor-page-heading"><div className="tutor-local-badge"><Brain/> AI PHILOSOPHY TUTOR</div><h1>Personal Philosophy Tutor</h1><p>Messages and course context are sent to the tutor service and OpenAI to generate responses. Conversation history is also saved in this browser.</p></header>
     <div className="persona-selector">{tutorPersonas.map(item=><button key={item.id} className={persona===item.id?'active':''} onClick={()=>{setPersona(item.id);setPinned(false)}}>{item.name}</button>)}</div>
     <p className="persona-description">{tutorPersonas.find(item=>item.id===persona)?.description}{course?` · Lesson context: ${course.title}`:''}</p>
     <section className="tutor-conversation">
-      <header><span className="avatar">Σ</span><div><strong>{personaName}</strong><small>Local dialogue simulation</small></div><button onClick={pinLatest} aria-label="Pin response to lesson notes"><Bookmark/></button></header>
+      <header><span className="avatar">Σ</span><div><strong>{personaName}</strong><small>AI dialogue · local fallback when unavailable</small></div><button onClick={pinLatest} aria-label="Pin response to lesson notes"><Bookmark/></button></header>
       <div className="tutor-messages">{messages.map((message,index)=><div className={`tutor-message ${message.role}`} key={`${persona}-${index}`}>{message.role==='assistant'&&<span className="avatar">Σ</span>}<p>{message.text}</p></div>)}{busy&&<div className="tutor-thinking">Considering your question…</div>}<div ref={messagesEndRef}/></div>
       {pinned&&<p className="tutor-pinned" role="status">Tutor response saved to local lesson notes.</p>}
       {messages.length<=1&&<div className="tutor-quick-questions">{quickQuestions.map((question,index)=><button key={question} data-testid={`tutor-prompt-chip-${index}`} onClick={()=>setInput(question)}>{question}</button>)}</div>}
-      <div className="tutor-compose"><textarea value={input} data-testid="tutor-message-input" onChange={event=>setInput(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}}} placeholder="Ask a question about philosophy or this lesson…"/><button data-testid="tutor-send-button" disabled={!input.trim()||busy} onClick={()=>send()}><Send/></button></div>
+      <div className="tutor-compose"><textarea value={input} maxLength={2000} data-testid="tutor-message-input" onChange={event=>setInput(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}}} placeholder="Ask a question about philosophy or this lesson…"/><button data-testid="tutor-send-button" disabled={!input.trim()||busy} onClick={()=>send()}><Send/></button></div>
     </section>
-    <aside className="tutor-tips"><Sparkles/><div><strong>Pro tips for inquiry</strong><p>Ask for a counterargument, request a concrete example, or connect this question to another course. Responses are simulated locally in this demo.</p></div></aside>
+    <aside className="tutor-tips"><Sparkles/><div><strong>Pro tips for inquiry</strong><p>Ask for an explanation, a counterargument, or a concrete example. AI responses can be mistaken.</p></div></aside>
   </div>
 }
 
